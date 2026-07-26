@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no,
+        viewport-fit=cover, maximum-scale=1.0, minimum-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Crystal Rush">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#6c3ce0">
+  <meta name="description" content="Crystal Rush — a fast-paced top-down survival game.">
+  <title>Crystal Rush</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ═══════════════════════════════════════════════════════════════════
+       GAME CANVAS — full-viewport, retina-aware, receives all rendering
+       ═══════════════════════════════════════════════════════════════════ -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       HUD — always-visible during gameplay
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="hud" class="hidden">
+    <!-- Top-left: score, combo, FPS -->
+    <div id="hud-top-left">
+      <div id="score-display">0</div>
+      <div id="combo-display" class="hidden">x<span id="combo-value">1</span></div>
+      <div id="fps-counter">60 FPS</div>
+    </div>
+
+    <!-- Top-right: pause + fullscreen -->
+    <div id="hud-top-right">
+      <button id="btn-fullscreen" class="hud-btn" title="Toggle Fullscreen">⛶</button>
+      <button id="btn-pause" class="hud-btn" title="Pause">⏸</button>
+    </div>
+
+    <!-- Bottom-left: health bar -->
+    <div id="hud-bottom-left">
+      <div id="health-bar-container">
+        <div id="health-bar-bg"></div>
+        <div id="health-bar-fill"></div>
+        <span id="health-text">100</span>
+      </div>
+      <div id="active-powerups"></div>
+    </div>
+
+    <!-- Boss health bar (hidden until boss spawns) -->
+    <div id="boss-hud" class="hidden">
+      <div id="boss-name">BOSS</div>
+      <div id="boss-health-container">
+        <div id="boss-health-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       VIRTUAL JOYSTICK — left side of screen (mobile only)
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="joystick-zone" class="hidden">
+    <div id="joystick-base">
+      <div id="joystick-knob"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MAIN MENU
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="menu-screen" class="overlay">
+    <div class="menu-container animate-in">
+      <h1 class="game-title">💎 Crystal Rush</h1>
+      <p class="tagline">Survive. Collect. Conquer.</p>
+      <div class="menu-buttons">
+        <button id="btn-play" class="menu-btn primary">▶ Play</button>
+        <button id="btn-daily" class="menu-btn secondary">📅 Daily Challenge</button>
+        <button id="btn-achievements" class="menu-btn secondary">🏆 Achievements</button>
+        <button id="btn-settings-menu" class="menu-btn secondary">⚙ Settings</button>
+      </div>
+      <div id="high-score-display">High Score: <span id="menu-highscore">0</span></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SETTINGS SCREEN
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="settings-screen" class="overlay hidden">
+    <div class="menu-container animate-in">
+      <h2 class="section-title">⚙ Settings</h2>
+      <div class="setting-row">
+        <label for="slider-sfx">SFX Volume</label>
+        <input type="range" id="slider-sfx" min="0" max="100" value="70">
+        <span id="sfx-val">70%</span>
+      </div>
+      <div class="setting-row">
+        <label for="slider-music">Music Volume</label>
+        <input type="range" id="slider-music" min="0" max="100" value="50">
+        <span id="music-val">50%</span>
+      </div>
+      <div class="setting-row">
+        <label for="slider-particles">Particle Quality</label>
+        <select id="slider-particles">
+          <option value="high">High</option>
+          <option value="medium" selected>Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label>Show FPS Counter</label>
+        <button id="btn-toggle-fps" class="toggle-btn active" data-key="showFPS">ON</button>
+      </div>
+      <div class="setting-row">
+        <label>Screen Shake</label>
+        <button id="btn-toggle-shake" class="toggle-btn active" data-key="screenShake">ON</button>
+      </div>
+      <div class="setting-row">
+        <label>Background Music</label>
+        <button id="btn-toggle-music" class="toggle-btn active" data-key="musicEnabled">ON</button>
+      </div>
+      <button id="btn-settings-back" class="menu-btn primary">← Back</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       ACHIEVEMENTS SCREEN
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="achievements-screen" class="overlay hidden">
+    <div class="menu-container animate-in wide">
+      <h2 class="section-title">🏆 Achievements</h2>
+      <div id="achievement-list"></div>
+      <button id="btn-achievements-back" class="menu-btn primary">← Back</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       PAUSE SCREEN
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="pause-screen" class="overlay hidden">
+    <div class="menu-container animate-in">
+      <h2 class="section-title">⏸ Paused</h2>
+      <div class="menu-buttons">
+        <button id="btn-resume" class="menu-btn primary">▶ Resume</button>
+        <button id="btn-pause-settings" class="menu-btn secondary">⚙ Settings</button>
+        <button id="btn-quit" class="menu-btn danger">✕ Quit to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       GAME OVER SCREEN
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="gameover-screen" class="overlay hidden">
+    <div class="menu-container animate-in">
+      <h2 class="section-title gameover-title">💀 Game Over</h2>
+      <div id="gameover-stats">
+        <div class="stat-row">Score: <span id="go-score">0</span></div>
+        <div class="stat-row">Best Combo: <span id="go-combo">x1</span></div>
+        <div class="stat-row">Crystals: <span id="go-crystals">0</span></div>
+        <div class="stat-row">Enemies Defeated: <span id="go-enemies">0</span></div>
+        <div class="stat-row">Time Survived: <span id="go-time">0:00</span></div>
+      </div>
+      <div id="go-highscore-msg" class="hidden">🎉 New High Score!</div>
+      <div class="menu-buttons">
+        <button id="btn-restart" class="menu-btn primary">↻ Play Again</button>
+        <button id="btn-go-menu" class="menu-btn secondary">🏠 Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       VICTORY SCREEN
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="victory-screen" class="overlay hidden">
+    <div class="menu-container animate-in">
+      <h2 class="section-title victory-title">🎉 Victory!</h2>
+      <p class="victory-sub">You defeated all 3 bosses!</p>
+      <div id="victory-stats">
+        <div class="stat-row">Final Score: <span id="v-score">0</span></div>
+        <div class="stat-row">Time: <span id="v-time">0:00</span></div>
+      </div>
+      <div class="menu-buttons">
+        <button id="btn-v-play" class="menu-btn primary">▶ Play Again</button>
+        <button id="btn-v-menu" class="menu-btn secondary">🏠 Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       ACHIEVEMENT TOAST (pops up when achievement unlocked)
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="achievement-toast" class="hidden">
+    <span id="toast-icon">🏆</span>
+    <div>
+      <div id="toast-title">Achievement Unlocked!</div>
+      <div id="toast-desc">Description</div>
+    </div>
+  </div>
+
+  <!-- Main game script -->
+  <script src="script.js"></script>
+</body>
+</html>
